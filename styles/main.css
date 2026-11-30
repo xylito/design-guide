@@ -1730,7 +1730,7 @@ body[data-theme="cyberpunk"] .scanline-overlay {
 /* Ecosystem Grid */
 .ecosystem-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); /* 320px 화면에서도 가로 스크롤 없이 */
   gap: 1.5rem;
 }
 
@@ -1741,8 +1741,8 @@ body[data-theme="cyberpunk"] .scanline-overlay {
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.15rem;
+  justify-content: flex-start;
+  gap: 1rem;
   transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-fast);
 }
 
@@ -1755,8 +1755,16 @@ body[data-theme="cyberpunk"] .scanline-overlay {
 .repo-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
 }
+.repo-card-top .repo-category-tag {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.repo-card-top .repo-star-badge { margin-left: auto; flex: none; }
 
 .repo-rank-pill {
   font-size: 0.72rem;
@@ -1787,8 +1795,9 @@ body[data-theme="cyberpunk"] .scanline-overlay {
   gap: 0.3rem;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #FBBF24;
-  font-family: monospace;
+  color: inherit; /* 별 이모지가 이미 노란색 — 숫자는 본문 색으로 읽히게 */
+  opacity: 0.85;
+  font-family: var(--font-mono);
 }
 
 .repo-title-group {
@@ -1797,11 +1806,21 @@ body[data-theme="cyberpunk"] .scanline-overlay {
   gap: 0.25rem;
 }
 
-.repo-name-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.repo-slug {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.6;
 }
+
+/* 썸네일: 모든 카드에서 같은 비율·같은 위치 */
+.repo-card-thumb {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  aspect-ratio: 16 / 9;
+  background: #0c0f17;
+}
+.repo-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .repo-name {
   font-size: 1.25rem;
@@ -1820,6 +1839,7 @@ body[data-theme="cyberpunk"] .scanline-overlay {
 }
 
 .repo-desc {
+  flex: 1 1 auto; /* 설명 길이가 달라도 아래 상자·버튼 줄이 카드마다 같은 높이에 맞춰진다 */
   font-size: 0.88rem;
   line-height: 1.55;
   opacity: 0.8;
@@ -3039,3 +3059,33 @@ body.showcase-expanded-anim .floating-dock-container {
     font-size: 0.78rem;
   }
 }
+
+/* --------------------------------------------------------------------------
+   좁은 화면: 검색창 개수 배지가 입력 글자를 가리지 않게, 분류 버튼은 한 줄로 밀어 보기
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  /* 아이콘은 입력칸과 같은 칸에 겹쳐 두고, 개수 배지는 그 아래 줄 오른쪽으로 */
+  .ecosystem-search-bar { display: grid; grid-template-columns: 1fr; row-gap: 0.5rem; }
+  .ecosystem-search-bar input { grid-area: 1 / 1; padding-right: 1rem; }
+  .ecosystem-search-bar .search-icon { grid-area: 1 / 1; position: static; align-self: center; justify-self: start; margin-left: 1.15rem; z-index: 1; }
+  .ecosystem-search-bar .search-shortcut-badge { display: none; } /* 휴대폰에는 키보드 단축키가 없다 */
+  .ecosystem-search-bar .repo-count-badge { grid-area: 2 / 1; position: static; justify-self: end; }
+  .category-filters-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .category-filters-row::-webkit-scrollbar { display: none; }
+  .cat-filter-btn { flex: none; white-space: nowrap; }
+}
+
+
+/* 지금 보고 있는 디자인 가이드 이름: 맨 위에 크게 (기획서 디자인 칸에 그대로 적는다) */
+.hero-name { display: inline-flex; align-items: center; gap: 12px; margin: 0 auto 18px; padding: 8px 10px 8px 16px; border: 1.5px solid currentColor; border-radius: 12px; background: color-mix(in srgb, var(--bg-surface, #fff) 85%, transparent); }
+.hero-container { text-align: center; }
+.hero-name-k { font-size: 13px; opacity: .7; }
+.hero-name b { font-size: 22px; letter-spacing: -.01em; }
+.hero-name-copy { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.hero-name-copy:hover { background: color-mix(in srgb, currentColor 10%, transparent); }

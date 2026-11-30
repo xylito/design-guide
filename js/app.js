@@ -1098,6 +1098,17 @@ class DesignShowcaseApp {
     const koMeta = THEME_KO[themeId];
     const isKo = this.currentLang === 'ko' && !!koMeta;
 
+    const heroName = document.getElementById('hero-name-text');
+    if (heroName) heroName.textContent = theme.name;
+    const heroCopy = document.getElementById('hero-name-copy');
+    if (heroCopy && !heroCopy.dataset.bound) {
+      heroCopy.dataset.bound = '1';
+      heroCopy.addEventListener('click', () => {
+        const t = (document.getElementById('hero-name-text') || {}).textContent || '';
+        const done = () => { heroCopy.textContent = this.currentLang === 'ko' ? '복사됨' : 'Copied'; setTimeout(() => { heroCopy.textContent = this.currentLang === 'ko' ? '이름 복사' : 'Copy name'; }, 1400); };
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+      });
+    }
     if (this.heroBadgeText) {
       this.heroBadgeText.textContent = isKo ? koMeta.heroBadge : theme.heroBadge;
     }
@@ -1295,20 +1306,18 @@ class DesignShowcaseApp {
       card.innerHTML = `
         <div class="repo-card-top">
           <span class="repo-rank-pill ${rankClass}">#${repo.rank}</span>
+          <span class="repo-category-tag">${repo.categoryLabel}</span>
           <span class="repo-star-badge">⭐ ${repo.starsFormatted}</span>
         </div>
 
         <div class="repo-title-group">
-          <div class="repo-name-row">
-            <h3 class="repo-name">${repo.name}</h3>
-            <span class="repo-category-tag">${repo.categoryLabel}</span>
-          </div>
-          <span style="font-size: 0.75rem; opacity: 0.6; font-family: monospace;">${repo.repo}</span>
+          <h3 class="repo-name">${repo.name}</h3>
+          <span class="repo-slug">${repo.repo}</span>
         </div>
 
         ${repo.image ? `
-        <div class="repo-card-thumb" style="margin: 10px 0; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); aspect-ratio: 16/9; background: #0c0f17;">
-          <img src="${repo.image}" alt="${repo.name} preview" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.parentElement.style.display='none'">
+        <div class="repo-card-thumb">
+          <img src="${repo.image}" alt="${repo.name} preview" loading="lazy" onerror="this.parentElement.style.display='none'">
         </div>` : ''}
         <p class="repo-desc">${repo.desc}</p>
 
